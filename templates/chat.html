@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Campus Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a365d; /* Deep blue */
+            --primary-light: #2d4a8a;
+            --secondary: #2b6cb0; /* Academic blue */
+            --secondary-dark: #1e4e8c;
+            --accent: #38b2ac; /* Teal accent */
+            --light-bg: #f7fafc;
+            --panel-bg: #ffffff;
+            --light-text: #f8fafc;
+            --dark-text: #1a202c;
+            --muted-text: #4a5568;
+            --grey-light: #e2e8f0;
+            --grey-medium: #cbd5e1;
+            --success: #38a169;
+            --warning: #d69e2e;
+            --error: #e53e3e;
+            --user-msg: #2b6cb0;
+            --ai-msg: #edf2f7;
+            --accent-yellow: #ecc94b;
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+            --shadow: 0 8px 24px rgba(26, 32, 44, 0.08);
+            --transition: all 0.25s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: radial-gradient(1200px 600px at 20% -10%, #ebf8ff 0%, transparent 40%),
+                        radial-gradient(1000px 500px at 120% 10%, #e6fffa 0%, transparent 35%),
+                        var(--light-bg);
+            color: var(--dark-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        header {
+            text-align: left;
+            padding: 18px 22px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--light-text);
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-left: 6px solid var(--accent);
+        }
+        
+        .logo {
+            font-size: 2.2rem;
+            margin-bottom: 0;
+            color: #90cdf4;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            border-radius: 12px;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0;
+            line-height: 1.5;
+            color: #e2e8f0;
+        }
+        
+        .main-content {
+            display: flex;
+            flex: 1;
+            gap: 25px;
+            margin-bottom: 10px;
+        }
+        
+        .sidebar {
+            flex: 0 0 340px;
+            background: var(--panel-bg);
+            border-radius: var(--radius-md);
+            padding: 22px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--grey-light);
+            border-top: 6px solid var(--secondary);
+        }
+        
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--panel-bg);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--grey-light);
+            height: 95vh;
+            min-height: 750px;
+            overflow-x: hidden;
+            justify-content: space-between;
+        }
+        
+        .chat-header {
+            padding: 16px 22px;
+            background: linear-gradient(180deg, #f8fafc, #eef2f7);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 600;
+            border-bottom: 1px solid var(--grey-light);
+        }
+        
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            background-color: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            min-height: 0;
+            padding: 22px 22px 12px 22px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background: linear-gradient(180deg, #fbfdff, #f6f7fb);
+            scroll-behavior: smooth;
+            margin-bottom: auto;
+        }
+        
+        .message {
+            max-width: 70%;
+            padding: 14px 18px;
+            border-radius: 16px;
+            line-height: 1.6;
+            position: relative;
+            box-shadow: 0 2px 6px rgba(26, 32, 44, 0.08);
+            border: 1px solid var(--grey-light);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            margin: 0 40px;
+        }
+        
+        .user-message {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+            color: white;
+            border-bottom-right-radius: 6px;
+            border-color: transparent;
+        }
+        
+        .ai-message {
+            align-self: flex-start;
+            background: var(--ai-msg);
+            color: var(--dark-text);
+            border-bottom-left-radius: 6px;
+            border-color: var(--grey-light);
+            border-left: 4px solid var(--accent);
+        }
+
+        .ai-message::before,
+        .user-message::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 2px 6px rgba(26, 32, 44, 0.12);
+        }
+        .ai-message::before {
+            left: -44px;
+            content: '\f19d';
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent) 0%, #2c7a7b 100%);
+            color: white;
+            font-size: 16px;
+        }
+        .user-message::before {
+            right: -44px;
+            content: '\f007';
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+            color: white;
+            font-size: 16px;
+        }
+        
+        .message-time {
+            display: block;
+            font-size: 0.72rem;
+            margin-top: 6px;
+            opacity: 0.6;
+        }
+        
+        .chat-input-container {
+            padding: 14px;
+            background: linear-gradient(180deg, #eef2f7, #eaeef5);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            border-top: 1px solid var(--grey-light);
+            margin-top: auto;
+        }
+        
+        input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 1px solid var(--grey-medium);
+            border-radius: 12px;
+            outline: none;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: white;
+        }
+        
+        input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.15);
+        }
+        
+        button {
+            padding: 12px 20px;
+            background: var(--secondary);
+            color: var(--light-text);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(43, 108, 176, 0.15);
+        }
+        
+        button:hover {
+            background: var(--secondary-dark);
+            transform: translateY(-1px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .secondary-btn {
+            background: white;
+            color: var(--secondary);
+            border: 1px solid var(--grey-medium);
+        }
+        
+        .secondary-btn:hover {
+            background: #f0f7ff;
+        }
+        
+        .action-btn {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .action-btn:hover {
+            background: #2c7a7b;
+        }
+        
+        .features {
+            margin-top: 25px;
+        }
+        
+        .features h3 {
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--grey-light);
+            color: var(--primary);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .feature-list {
+            list-style: none;
+        }
+        
+        .feature-list li {
+            padding: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+            color: var(--muted-text);
+        }
+        
+        .feature-list li:hover {
+            transform: translateX(5px);
+        }
+        
+        .feature-list i {
+            color: var(--secondary);
+            font-size: 1.2rem;
+            width: 24px;
+        }
+        
+        .info-box {
+            background: #f1f5f9;
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            margin-top: 18px;
+            font-size: 0.9rem;
+            border: 1px solid var(--grey-light);
+            color: var(--muted-text);
+            border-left: 4px solid var(--warning);
+        }
+        
+        .info-box strong {
+            color: var(--primary);
+        }
+        
+        .upload-section {
+            margin-top: 18px;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: var(--radius-sm);
+            border: 2px dashed var(--grey-medium);
+            transition: var(--transition);
+        }
+        
+        .upload-section:hover {
+            border-color: var(--accent);
+            background: #f0f9ff;
+        }
+        
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .upload-form input[type="file"] {
+            padding: 12px;
+            border: 1px dashed #ccc;
+            border-radius: 5px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .upload-form button {
+            align-self: flex-start;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 10px 16px;
+            color: var(--muted-text);
+            font-style: italic;
+            background: #f8fafc;
+            border-top: 1px solid var(--grey-light);
+        }
+        
+        .typing-indicator.show {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .typing-dot {
+            height: 8px;
+            width: 8px;
+            border-radius: 50%;
+            background-color: var(--muted-text);
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+        
+        .chat-controls {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 18px;
+            background: linear-gradient(180deg, #fbfdff, #f6f7fb);
+            border-bottom: 1px solid var(--grey-light);
+        }
+        
+        .chat-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .clear-chat-btn {
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            background: white;
+            color: var(--muted-text);
+            border: 1px solid var(--grey-medium);
+        }
+        
+        .clear-chat-btn:hover {
+            background: #fff5f5;
+            color: var(--error);
+            border-color: var(--error);
+        }
+        
+        .upload-status {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .upload-status.success {
+            background: #e8f5e9;
+            color: var(--success);
+            border-left: 4px solid var(--success);
+            display: block;
+        }
+        
+        .upload-status.error {
+            background: #ffebee;
+            color: var(--error);
+            border-left: 4px solid var(--error);
+            display: block;
+        }
+        
+        .upload-status.info {
+            background: #e3f2fd;
+            color: var(--secondary);
+            border-left: 4px solid var(--secondary);
+            display: block;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px 0;
+            margin-top: auto;
+            color: var(--muted-text);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--grey-light);
+        }
+        
+        .capabilities-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .capability-card {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            border-left: 3px solid var(--accent);
+            transition: var(--transition);
+        }
+        
+        .capability-card:hover {
+            transform: translateY(-2px);
+            background: #f0f9ff;
+        }
+        
+        .ai-message strong {
+            color: #2b6cb0;
+            font-weight: 600;
+        }
+
+        .ai-message a {
+            color: #1e4e8c;
+            text-decoration: underline;
+        }
+
+        .ai-message a:hover {
+            color: #1a365d;
+        }
+        
+        .citation {
+            font-size: 0.8rem;
+            color: var(--muted-text);
+            font-style: italic;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--grey-light);
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                flex: 0;
+                width: 100%;
+            }
+            
+            .capabilities-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            header {
+                padding: 20px 15px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            h1 {
+                font-size: 1.6rem;
+            }
+            
+            .message {
+                max-width: 90%;
+                padding: 12px 16px;
+            }
+            
+            .chat-input-container {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+            
+            input {
+                width: 100%;
+            }
+            
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .chat-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+        }
+        
+        @keyframes messageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message {
+            animation: messageAppear 0.3s ease-out;
+        }
+        
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes sectionIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        body {
+            animation: pageFadeIn 0.45s ease-out;
+        }
+        
+        .sidebar, .chat-container {
+            animation: sectionIn 0.45s ease-out 0.05s both;
+        }
+        
+        .chat-container {
+            animation-delay: 0.12s;
+        }
+        
+        header {
+            animation: sectionIn 0.45s ease-out 0.02s both;
+        }
+        
+        .typing-indicator {
+            opacity: 0;
+            transform: translateY(6px);
+            transition: var(--transition);
+        }
+        
+        .typing-indicator.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .upload-status.success,
+        .upload-status.error,
+        .upload-status.info {
+            animation: fadeSlideIn 0.25s ease-out;
+        }
+        
+        .message:hover {
+            transform: translateY(-1px);
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+        
+        .system-info {
+            background: linear-gradient(135deg, #e6fffa 0%, #ebf8ff 100%);
+            padding: 15px;
+            border-radius: var(--radius-sm);
+            margin-top: 20px;
+            border: 1px solid var(--grey-light);
+            font-size: 0.9rem;
+        }
+        
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .tech-tag {
+            background: var(--primary);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header role="banner">
+            <div class="logo" aria-hidden="true">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <div>
+                <h1>Smart Campus Assistant</h1>
+                <p class="subtitle">An intelligent academic support system using RAG (Retrieval-Augmented Generation) to help students interact with study materials. Upload documents and ask questions based on your course content.</p>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <aside class="sidebar" role="complementary">
+                <h2>About This System</h2>
+                <p>This AI assistant uses Retrieval-Augmented Generation (RAG) to answer questions strictly based on your uploaded academic documents (PDFs, PPTs, DOCX).</p>
+                
+                <div class="system-info">
+                    <h4>Powered by:</h4>
+                    <div class="tech-stack">
+                        <span class="tech-tag">LangChain</span>
+                        <span class="tech-tag">Pinecone</span>
+                        <span class="tech-tag">Ollama</span>
+                        <span class="tech-tag">Gemma 2B</span>
+                        <span class="tech-tag">Flask</span>
+                    </div>
+                </div>
+                
+                <div class="upload-section">
+                    <h3><i class="fas fa-upload"></i> Upload Study Materials</h3>
+                    <p style="font-size: 0.9rem; margin-bottom: 12px; color: var(--muted-text);">Upload PDF, PPT, or DOCX files to add them to the knowledge base</p>
+                    <form id="uploadForm" class="upload-form" enctype="multipart/form-data">
+                        <input type="file" name="file" accept=".pdf,.ppt,.pptx,.doc,.docx" required aria-label="Select academic document">
+                        <button type="submit" class="action-btn"><i class="fas fa-cloud-upload-alt"></i> Upload Document</button>
+                    </form>
+                    <div id="uploadStatus" class="upload-status" role="alert" aria-live="polite"></div>
+                </div>
+                
+                <div class="features">
+                    <h3><i class="fas fa-star"></i> Key Features</h3>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-search"></i> Q&A based on uploaded content</li>
+                        <li><i class="fas fa-file-contract"></i> Document summarization</li>
+                        <li><i class="fas fa-question-circle"></i> Quiz generation</li>
+                        <li><i class="fas fa-quote-right"></i> Source citations</li>
+                        <li><i class="fas fa-bolt"></i> Fast semantic search</li>
+                    </ul>
+                </div>
+                
+                <div class="capabilities-grid">
+                    <div class="capability-card">
+                        <strong>Ask Questions</strong>
+                        <p>Get answers based on your uploaded materials</p>
+                    </div>
+                    <div class="capability-card">
+                        <strong>Summarize</strong>
+                        <p>Condense long documents into key points</p>
+                    </div>
+                    <div class="capability-card">
+                        <strong>Generate Quiz</strong>
+                        <p>Create practice questions from your materials</p>
+                    </div>
+                    <div class="capability-card">
+                        <strong>Cite Sources</strong>
+                        <p>Always includes document references</p>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <p><strong>Note:</strong> Answers are generated strictly from your uploaded documents. No external knowledge is used, preventing hallucinations and ensuring accuracy.</p>
+                </div>
+            </aside>
+            
+            <main class="chat-container" role="main">
+                <div class="chat-header">
+                    <div class="chat-header-left">
+                        <i class="fas fa-robot" aria-hidden="true"></i>
+                        <h3>Academic Assistant</h3>
+                        <div class="status-indicator"></div>
+                        <span style="font-size: 0.85rem; color: var(--success); margin-left: 8px;">Online</span>
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--muted-text);">
+                        <i class="fas fa-database"></i> RAG-powered
+                    </div>
+                </div>
+                
+                <div class="chat-controls">
+                    <div class="chat-actions">
+                        <button class="secondary-btn" id="summarizeBtn">
+                            <i class="fas fa-file-contract"></i> Summarize
+                        </button>
+                        <button class="secondary-btn" id="quizBtn">
+                            <i class="fas fa-question-circle"></i> Generate Quiz
+                        </button>
+                    </div>
+                    <button class="clear-chat-btn" id="clearChatBtn">
+                        <i class="fas fa-trash-alt"></i> Clear Conversation
+                    </button>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages" role="log" aria-live="polite"></div>
+                
+                <div class="typing-indicator" id="typingIndicator" aria-hidden="true">
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                    <span>Processing your request...</span>
+                </div>
+                
+                <div class="chat-input-container">
+                    <input type="text" id="questionInput" placeholder="Ask a question about your study materials (e.g., 'Explain neural networks from the uploaded PDF')" aria-label="Type your academic question">
+                    <button id="sendButton">
+                        Send <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </main>
+        </div>
+        
+        <footer role="contentinfo">
+            <p>Smart Campus Assistant | Retrieval-Augmented Generation (RAG) System</p>
+            <p>Backend: Flask • Vector DB: Pinecone • LLM: Gemma 2B via Ollama • Framework: LangChain</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatMessages = document.getElementById('chatMessages');
+            const questionInput = document.getElementById('questionInput');
+            const sendButton = document.getElementById('sendButton');
+            const uploadForm = document.getElementById('uploadForm');
+            const uploadStatus = document.getElementById('uploadStatus');
+            const typingIndicator = document.getElementById('typingIndicator');
+            const clearChatBtn = document.getElementById('clearChatBtn');
+            const summarizeBtn = document.getElementById('summarizeBtn');
+            const quizBtn = document.getElementById('quizBtn');
+            
+            // Initial welcome message
+            setTimeout(() => {
+                addMessage("Hello! I'm your Smart Campus Assistant. Upload your academic documents (PDF, PPT, DOCX) and ask me questions based on their content. I'll provide answers with citations from your materials.", false);
+            }, 500);
+            
+            // Function to add a message to the chat
+            function addMessage(text, isUser) {
+                const wasAtBottom = (chatMessages.scrollTop + chatMessages.clientHeight) >= (chatMessages.scrollHeight - 40);
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(isUser ? 'user-message' : 'ai-message');
+                
+                // Add timestamp
+                const now = new Date();
+                const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                // Format AI responses with bold and line breaks
+                const formattedText = isUser
+                    ? text
+                    : text
+                        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/\n/g, '<br>');
+
+                messageDiv.innerHTML = `${formattedText} <span class="message-time">${timeString}</span>`;
+                
+                chatMessages.appendChild(messageDiv);
+                if (wasAtBottom || isUser) {
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+            }
+            
+            // Show/hide typing indicator
+            function setTypingIndicator(visible) {
+                const wasAtBottom = (chatMessages.scrollTop + chatMessages.clientHeight) >= (chatMessages.scrollHeight - 40);
+                if (visible) {
+                    typingIndicator.classList.add('show');
+                } else {
+                    typingIndicator.classList.remove('show');
+                }
+                if (wasAtBottom) {
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+            }
+            
+            // Handle sending questions to the backend
+            async function sendQuestion() {
+                const question = questionInput.value.trim();
+                if (question) {
+                    addMessage(question, true);
+                    questionInput.value = '';
+                    setTypingIndicator(true);
+                    
+                    try {
+                        const response = await fetch('/ask', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ question: question })
+                        });
+                        
+                        if (!response.ok) {
+                            throw new Error(`Server returned ${response.status}`);
+                        }
+                        
+                        const data = await response.json();
+                        addMessage(data.answer, false);
+                    } catch (error) {
+                        console.error('Error:', error);
+                        addMessage('Sorry, I encountered an error while processing your question. Please try again.', false);
+                    } finally {
+                        setTypingIndicator(false);
+                    }
+                }
+            }
+            
+            // Handle document uploads
+            uploadForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(uploadForm);
+                uploadStatus.textContent = 'Uploading and processing document...';
+                uploadStatus.className = 'upload-status info';
+                
+                try {
+                    const response = await fetch('/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const data = await response.json();
+                    if (response.ok) {
+                        uploadStatus.textContent = data.message || 'Document uploaded and processed successfully!';
+                        uploadStatus.className = 'upload-status success';
+                        addMessage(`Document "${data.filename || 'uploaded file'}" has been added to the knowledge base. You can now ask questions about it.`, false);
+                    } else {
+                        uploadStatus.textContent = data.error || 'Upload failed. Please try again.';
+                        uploadStatus.className = 'upload-status error';
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    uploadStatus.textContent = 'Upload failed. Please check your connection and try again.';
+                    uploadStatus.className = 'upload-status error';
+                }
+                
+                setTimeout(() => {
+                    uploadForm.reset();
+                }, 3000);
+            });
+            
+            // Clear chat history
+            clearChatBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to clear the conversation?')) {
+                    chatMessages.innerHTML = '';
+                    addMessage('Conversation cleared. Upload documents or ask questions about your study materials.', false);
+                }
+            });
+            
+            // Summarize document
+            summarizeBtn.addEventListener('click', function() {
+                const question = "Please summarize the key points from the uploaded documents";
+                addMessage(question, true);
+                setTypingIndicator(true);
+                
+                fetch('/summarize', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({})
+                })
+                .then(response => response.json())
+                .then(data => {
+                    addMessage(data.summary, false);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    addMessage('Unable to generate summary. Please upload documents first.', false);
+                })
+                .finally(() => {
+                    setTypingIndicator(false);
+                });
+            });
+            
+            // Generate quiz
+            quizBtn.addEventListener('click', function() {
+                const question = "Generate a quiz based on the uploaded documents";
+                addMessage(question, true);
+                setTypingIndicator(true);
+                
+                fetch('/quiz', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({})
+                })
+                .then(response => response.json())
+                .then(data => {
+                    addMessage(data.quiz, false);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    addMessage('Unable to generate quiz. Please upload documents first.', false);
+                })
+                .finally(() => {
+                    setTypingIndicator(false);
+                });
+            });
+            
+            // Event listeners
+            sendButton.addEventListener('click', sendQuestion);
+            questionInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendQuestion();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
